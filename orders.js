@@ -15,12 +15,11 @@
   var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var DOWFULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
   var SOURCES = [
-    { v: "instagram", label: "📷 Instagram" },
-    { v: "text", label: "💬 Text" },
-    { v: "email", label: "✉️ Email" },
-    { v: "phone", label: "☎️ Phone" }
+    { v: "instagram", label: "Instagram" },
+    { v: "text", label: "Text" },
+    { v: "email", label: "Email" },
+    { v: "phone", label: "Phone" }
   ];
-  var SRC_GLYPH = { instagram: "📷", text: "💬", email: "✉️", phone: "☎️", other: "" };
   var METHODS = [
     { v: "zelle", label: "Zelle" }, { v: "venmo", label: "Venmo" },
     { v: "cash", label: "Cash" }, { v: "check", label: "Check" }, { v: "card", label: "Credit card" }
@@ -30,6 +29,30 @@
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function esc(s) { return (s == null ? "" : String(s)).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  /* ---- icons: one calm line style (inline SVG) instead of emoji ---- */
+  var ICON = {
+    back: '<polyline points="15 18 9 12 15 6"/>',
+    next: '<polyline points="9 18 15 12 9 6"/>',
+    invoice: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
+    folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+    calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+    cloud: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+    pencil: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+    play: '<polygon points="7 4 20 12 7 20 7 4"/>'
+  };
+  function ico(name, cls) {
+    var sp = el("span", "oico" + (cls ? " " + cls : ""));
+    sp.setAttribute("aria-hidden", "true");
+    sp.innerHTML = '<svg viewBox="0 0 24 24">' + (ICON[name] || "") + "</svg>";
+    return sp;
+  }
+  // give a button a leading icon + its words
+  function withIcon(node, name, text) { node.appendChild(ico(name)); node.appendChild(el("span", null, text)); return node; }
+
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function todayISO() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
   function nowISO() { return new Date().toISOString(); }
@@ -150,10 +173,10 @@
     var g = grand(o), p = paid(o), b = balance(o);
     if (g == null) return { cls: "noprice", text: "Price?" };
     if (b <= 0) return { cls: "paid", text: "✓ Paid" };
-    if (isOverdue(o)) return { cls: "collect", text: "‼ COLLECT " + money(b) };
+    if (isOverdue(o)) return { cls: "collect", text: "Collect " + money(b) };
     if (p > 0) return { cls: "owes", text: "Owes " + money(b) };
     if (o.noDepositNeeded) return { cls: "noprice", text: money(g) };
-    return { cls: "nodep", text: "⚠ No deposit · " + money(g) };
+    return { cls: "nodep", text: "No deposit · " + money(g) };
   }
 
   function monthStats(mk) {
@@ -465,7 +488,8 @@
 
   function topbar(label, target) {
     var bar = el("div", "otopbar");
-    var b = el("button", "obackbtn", "‹ " + (label || "Back to my orders"));
+    var b = el("button", "obackbtn");
+    b.appendChild(ico("back")); b.appendChild(el("span", null, label || "Back to my orders"));
     b.onclick = function () { go(target || "#/"); };
     bar.appendChild(b);
     return bar;
@@ -491,8 +515,10 @@
     else if (parts[0] !== "order" && parts[0] !== "edit") state.detailFrom = null;
 
     if (parts[0] === "invoice") {
+      var invWasHidden = !invoiceScreen || invoiceScreen.hidden;
       showInvoice(true);
       mountInvoiceChrome();
+      if (invWasHidden) window.scrollTo(0, 0);   // open the form at step 1, wherever she was scrolled to before
       var qp = new URLSearchParams(q);
       var invId = qp.get("inv");
       var rec = invId ? getInvoice(invId) : null;
@@ -544,16 +570,18 @@
     var head = el("div", "ohead");
     var logo = el("img"); logo.src = "logo.png"; logo.alt = "";
     head.appendChild(logo);
-    head.appendChild(el("h1", null, "Blossoms by Michele"));
+    var headTxt = el("div", "ohead-txt");
+    headTxt.appendChild(el("h1", null, "Blossoms by Michele"));
+    // the cloud status sits right under her name — a quiet green line when all is well
+    var sync = el("div", "osync"); sync.id = "osync"; sync.style.display = "none";
+    headTxt.appendChild(sync);
+    head.appendChild(headTxt);
     root.appendChild(head);
+    paintSyncLine();
 
     renderRecoveredBar();
     renderRecoveryCard();
     renderStandaloneBar();
-
-    var sync = el("div", "osync"); sync.id = "osync"; sync.style.display = "none";
-    root.appendChild(sync);
-    paintSyncLine();
 
     root.appendChild(buildHero());
     fitHeroNums();
@@ -563,7 +591,7 @@
     if (allOrders.length) {
       var hs = el("div", "ohomesearch");
       var hi = el("input"); hi.type = "search";
-      hi.placeholder = "🔍  Find a customer by name";
+      hi.placeholder = "Find a customer by name";
       hi.setAttribute("autocapitalize", "off"); hi.setAttribute("autocorrect", "off");
       hi.setAttribute("spellcheck", "false"); hi.setAttribute("enterkeyhint", "search");
       hi.value = state.homeSearch || "";
@@ -582,7 +610,9 @@
         strip.appendChild(el("span", null, hits.length + " match" + (hits.length === 1 ? "" : "es") + ' for "' + q + '"'));
         hres.appendChild(strip);
         if (!hits.length) { hres.appendChild(el("div", "oempty", "No one by that name yet.")); return; }
-        hits.slice(0, 40).forEach(function (o) { hres.appendChild(orderRow(o, { showDate: true })); });
+        var hg = el("div", "ogroup");
+        hits.slice(0, 40).forEach(function (o) { hg.appendChild(orderRow(o, { showDate: true })); });
+        hres.appendChild(hg);
         if (hits.length > 40) hres.appendChild(el("div", "ohint2", "Showing the first 40 — type more letters to narrow it down."));
       }
       var hdeb;
@@ -595,15 +625,10 @@
     }
 
     // making the invoice IS how a new order starts — there's no separate "New Order" step
-    var bInv = el("button", "obtn obtn-primary obtn-xl", "📄  Make an Invoice");
+    var bInv = withIcon(el("button", "obtn obtn-primary obtn-xl"), "invoice", "Make an invoice");
     bInv.onclick = function () { INV.currentId = null; go("#/invoice?new=1"); };
     root.appendChild(bInv);
     root.appendChild(el("div", "ohint2", "Every new order starts here — making the invoice creates it"));
-
-    var nInv = liveInvoices().length;
-    var bMyInv = el("button", "obtn obtn-plain", "🗂  My Invoices" + (nInv ? "  (" + nInv + ")" : ""));
-    bMyInv.onclick = function () { go("#/invoices"); };
-    root.appendChild(bMyInv);
 
     // ---- drafts waiting to be finished — only shows up while one exists ----
     var drafts = liveInvoices().filter(function (i) { return !i.pdfAt && !isStaleDraft(i); });
@@ -612,8 +637,10 @@
       var editing = !!state.draftEdit;
       var dc = el("div", "ocard odraft-card" + (editing ? " editing" : ""));
       var dh = el("div", "odraft-head");
-      dh.appendChild(el("h3", null, "✏️  Draft" + (drafts.length === 1 ? "" : "s") + " waiting"));
-      var edB = el("button", "odraft-editbtn", editing ? "Done" : "🗑  Remove a draft");
+      var dh3 = el("h3"); dh3.appendChild(ico("pencil"));
+      dh3.appendChild(el("span", null, "Draft" + (drafts.length === 1 ? "" : "s") + " waiting"));
+      dh.appendChild(dh3);
+      var edB = el("button", "odraft-editbtn", editing ? "Done" : "Remove a draft");
       edB.onclick = function () { state.draftEdit = !state.draftEdit; router(); };
       dh.appendChild(edB);
       dc.appendChild(dh);
@@ -659,26 +686,32 @@
         dc.appendChild(wrap);
       });
       if (drafts.length > 4) {
-        var more = el("div", "odraft-more", "+" + (drafts.length - 4) + " more draft" + (drafts.length - 4 === 1 ? "" : "s") + " — see My Invoices");
+        var more = el("div", "odraft-more", "+" + (drafts.length - 4) + " more draft" + (drafts.length - 4 === 1 ? "" : "s") + " — see My invoices");
         more.onclick = function () { go("#/invoices"); };
         dc.appendChild(more);
       }
       root.appendChild(dc);
     }
 
+    // ---- everywhere else she can go, as one tidy list ----
+    var nInv = liveInvoices().length;
     var n = live().filter(function (o) { return o.kind === "order"; }).length;
-    var bList = el("button", "obtn obtn-plain", "📋  See all my orders" + (n ? "  (" + n + ")" : ""));
-    // "See ALL my orders" means all — drop any leftover Coming-up / overdue filter from an earlier tap
-    bList.onclick = function () { state.filter = null; state.monthFilter = null; go("#/orders"); };
-    root.appendChild(bList);
-
-    var bMoney = el("button", "obtn obtn-plain", "📊  Revenue");
-    bMoney.onclick = function () { go("#/completed"); };
-    root.appendChild(bMoney);
-
-    var setBtn = el("button", "obtn obtn-plain", "⚙️  Backup & Settings");
-    setBtn.onclick = function () { go("#/settings"); };
-    root.appendChild(setBtn);
+    var nav = el("div", "onav");
+    function navRow(icon, label, count, fn) {
+      var r = el("button", "onav-row");
+      r.appendChild(ico(icon));
+      r.appendChild(el("span", "onav-lbl", label));
+      if (count) r.appendChild(el("span", "onav-count", String(count)));
+      r.appendChild(ico("next", "onav-chev"));
+      r.onclick = fn;
+      nav.appendChild(r);
+    }
+    navRow("folder", "My invoices", nInv, function () { go("#/invoices"); });
+    // "My orders" means ALL of them — drop any leftover Coming-up / overdue filter from an earlier tap
+    navRow("calendar", "My orders", n, function () { state.filter = null; state.monthFilter = null; go("#/orders"); });
+    navRow("chart", "Revenue", 0, function () { go("#/completed"); });
+    navRow("cloud", "Backup and settings", 0, function () { go("#/settings"); });
+    root.appendChild(nav);
   }
 
   /* ================= ORDERS (list + calendar) ================= */
@@ -686,8 +719,8 @@
     root.appendChild(topbar("Back", "#/"));
 
     var tabs = el("div", "otabs");
-    var t1 = el("button", "otab" + (state.tab === "list" ? " active" : ""), "📋 List");
-    var t2 = el("button", "otab" + (state.tab === "calendar" ? " active" : ""), "📅 Calendar");
+    var t1 = el("button", "otab" + (state.tab === "list" ? " active" : ""), "List");
+    var t2 = el("button", "otab" + (state.tab === "calendar" ? " active" : ""), "Calendar");
     t1.onclick = function () { go("#/orders"); };
     t2.onclick = function () { go("#/orders/calendar"); };
     tabs.appendChild(t1); tabs.appendChild(t2);
@@ -722,7 +755,7 @@
 
     if (state.tab === "list") renderList(); else renderCalendar();
 
-    var bNew = el("button", "obtn obtn-primary", "📄  Make an Invoice");
+    var bNew = withIcon(el("button", "obtn obtn-primary"), "invoice", "Make an invoice");
     bNew.onclick = function () { INV.currentId = null; go("#/invoice?new=1"); };
     root.appendChild(bNew);
   }
@@ -733,7 +766,7 @@
   // page out first, so this only works once the element is truly on screen.
   function fitHeroNums() {
     document.querySelectorAll(".ohero-num").forEach(function (n) {
-      var size = 38;
+      var size = 44;
       n.style.fontSize = size + "px";
       while (size > 16 && n.scrollWidth > n.clientWidth) {
         size -= 1;
@@ -745,41 +778,22 @@
   function buildHero() {
     var year = todayISO().slice(0, 4);
     var fb = futureBooked(), comp = completedIn(year);
-    var box = el("div", "oticker ohero");
+    var box = el("div", "ohero");
 
-    var split = el("div", "ohero-split");
-
-    // exact dollars-and-cents (never dropped) — starts at full size, then
-    // fitHeroNums() below shrinks each one to its real measured box once it's
-    // actually on screen, so a value like $78,156.50 can never clip the tile
-    function num(cents) {
-      var n = el("div", "ohero-num", money(cents || 0));
-      n.style.fontSize = "38px";
-      return n;
-    }
-
-    var a = el("div", "ohero-half");
-    a.appendChild(el("div", "otick-label", "COMING UP"));
-    a.appendChild(num(fb.value));
+    // ---- Coming up: the one big number. Exact dollars-and-cents (never dropped) — it starts at
+    // full size, then fitHeroNums() shrinks it to its real measured box once it's on screen,
+    // so even $123,456.78 can never clip the card.
+    var a = el("div", "ohero-main");
+    var top = el("div", "ohero-top");
+    top.appendChild(el("div", "ohero-label", "Coming up"));
+    var goA = el("div", "ohero-go"); goA.appendChild(el("span", null, "See them")); goA.appendChild(ico("next"));
+    top.appendChild(goA);
+    a.appendChild(top);
+    var num = el("div", "ohero-num", money(fb.value || 0));
+    num.style.fontSize = "44px";
+    a.appendChild(num);
     a.appendChild(el("div", "ohero-sub", fb.count + " order" + (fb.count === 1 ? "" : "s") + " booked"));
-    split.appendChild(a);
-
-    var b = el("div", "ohero-half");
-    b.appendChild(el("div", "otick-label", "COMPLETED " + year));
-    b.appendChild(num(comp.value));
-    b.appendChild(el("div", "ohero-sub", comp.count
-      ? comp.count + " order" + (comp.count === 1 ? "" : "s") + " finished"
-      : "nothing finished yet"));
-    split.appendChild(b);
-
-    box.appendChild(split);
-    a.style.cursor = "pointer";
     a.onclick = function () { state.filter = "upcoming"; state.monthFilter = null; go("#/orders"); };
-    a.appendChild(el("div", "ohero-tap", "Tap to see them ›"));
-
-    b.style.cursor = "pointer";
-    b.onclick = function () { go("#/completed"); };
-    b.appendChild(el("div", "ohero-tap", "See the charts ›"));
 
     // show the Coming Up number adding up, month by month — the current month counts only
     // what's still ahead ("rest of Nov"), which is why it's less than that month's full total
@@ -787,16 +801,30 @@
       var fbm = futureByMonth();
       if (fbm.length > 1 || (fbm.length === 1 && fbm[0].mk === monthKey(todayISO()))) {
         var curMk = monthKey(todayISO()), curYr = curMk.slice(0, 4), shown = fbm.slice(0, 4), later = fbm.slice(4);
-        var nb = function (s) { return s.replace(/ /g, " "); };   // keep each "Dec $9,865" together when the line wraps
+        var nb = function (s) { return s.replace(/ /g, "\u00a0"); };   // keep each "Dec $9,865" together when the line wraps
         var parts = shown.map(function (m) {
           var nm = String(MONTHS[+String(m.mk).split("-")[1] - 1] || m.mk || "?").slice(0, 3);
-          if (/^\d{4}-/.test(m.mk) && m.mk.slice(0, 4) !== curYr) nm += " ’" + m.mk.slice(2, 4);   // next year's months say so
+          if (/^\d{4}-/.test(m.mk) && m.mk.slice(0, 4) !== curYr) nm += " \u2019" + m.mk.slice(2, 4);   // next year's months say so
           return nb((m.mk === curMk ? "rest of " + nm : nm) + " " + money(m.value));
         });
         if (later.length) parts.push(nb("later " + money(later.reduce(function (s, m) { return s + m.value; }, 0))));
-        box.appendChild(el("div", "ohero-note", "Coming up = " + parts.join(" + ")));
+        a.appendChild(el("div", "ohero-note", "Coming up = " + parts.join(" + ")));
       }
     } catch (e) { console.warn("coming-up note skipped", e); }
+    box.appendChild(a);
+
+    // ---- Completed this year: one quiet row underneath, straight to the charts ----
+    var b = el("div", "ohero-row");
+    var bl = el("div", "ohero-row-l");
+    bl.appendChild(el("div", "ohero-label", "Completed " + year));
+    bl.appendChild(el("div", "ohero-sub", comp.count
+      ? comp.count + " order" + (comp.count === 1 ? "" : "s") + " finished"
+      : "nothing finished yet"));
+    b.appendChild(bl);
+    b.appendChild(el("div", "ohero-row-num", money(comp.value || 0)));
+    b.appendChild(ico("next"));
+    b.onclick = function () { go("#/completed"); };
+    box.appendChild(b);
 
     return box;
   }
@@ -912,7 +940,10 @@
       var y = padT + innerH - h;
       if (h > 0) {
         var bar = svgEl("rect", { x: x - bw / 2, y: y, width: bw, height: h, rx: 5, class: "obar" + (it.selected ? " sel" : "") });
-        if (it.color && !it.selected) bar.style.fill = it.color;   // inline style beats the .obar CSS fill (per-bar color)
+        if (it.color) bar.style.fill = it.color;   // inline style beats the .obar CSS fill (per-bar color)
+        // a coloured (per-year) bar keeps its colour when tapped and wears a dark outline instead,
+        // so it never turns into the same rose as the newest year
+        if (it.color && it.selected) { bar.style.stroke = "#2a2320"; bar.style.strokeWidth = "2.5"; }
         svg.appendChild(bar);
       }
       if (it.value > 0 && !opts.hideValues) {
@@ -1011,8 +1042,8 @@
     root.appendChild(el("h2", null, "Revenue history"));
     root.appendChild(el("div", "oh2sub", money(grand2) + " all time · " + cnt + " orders"));
 
-    // newest year = green (ties to the "Revenue" button + legend); then rose, gold, plum…
-    var YEAR_PALETTE = ["#5c7a54", "#d76c7d", "#b8862f", "#9a7aa8", "#5f8aa8", "#c0894a"];
+    // newest year = the rose accent; older years step through calm, clearly different hues
+    var YEAR_PALETTE = ["#bf4d62", "#647b99", "#a98237", "#6f8f69", "#8a6c9e", "#b06e4f"];
     function yearColor(y) { var i = yearsDesc.indexOf(y); return YEAR_PALETTE[(i < 0 ? 0 : i) % YEAR_PALETTE.length]; }
     var series = yearsDesc.map(function (y) { return { year: y, color: yearColor(y), totals: mat[y] ? mat[y].t : [0,0,0,0,0,0,0,0,0,0,0,0] }; });
 
@@ -1047,7 +1078,7 @@
     // ---- view switcher: several graphs, YoY is just one of them ----
     var VIEW = state.revenueView || "thisyear";
     var seg = el("div", "oseg");
-    [["thisyear", "📊 This Year"], ["years", "📅 Years"], ["trend", "📈 Trend"], ["yoy", "🆚 Year vs Year"]].forEach(function (v) {
+    [["thisyear", "This year"], ["years", "Years"], ["trend", "Trend"], ["yoy", "Year vs year"]].forEach(function (v) {
       var b = el("button", "oseg-btn" + (VIEW === v[0] ? " active" : ""), v[1]);
       b.onclick = function () { if (VIEW === v[0]) return; state.revenueView = v[0]; state.completedMonth = null; state.completedYearOnly = null; state.completedSearch = ""; router(); };
       seg.appendChild(b);
@@ -1057,19 +1088,46 @@
     if (VIEW === "thisyear") {
       var tyTot = series[0].totals.reduce(function (a, v) { return a + v; }, 0);
       var card = el("div", "ocard oyoy-chartcard");
-      card.appendChild(el("div", "ochart-title", curYear + " so far — " + money(tyTot)));
-      card.appendChild(el("div", "oyoy-hint", "👆 Tap a month to see those orders below"));
+      card.appendChild(el("div", "ochart-lbl", curYear + " so far"));
+      card.appendChild(el("div", "ochart-num", money(tyTot)));
+      card.appendChild(el("div", "oyoy-hint", "Tap a month to see those orders below"));
       var tyNonZero = series[0].totals.filter(function (v) { return v > 0; }).length;
+      // resting bars are a soft tint; the month she tapped goes solid. With nothing tapped,
+      // the month we're in right now is the solid one, so "today" is easy to find.
+      var tNow = todayISO(), nowMonth = (tNow.slice(0, 4) === curYear) ? parseInt(tNow.slice(5, 7), 10) : 0;
       card.appendChild(barChart(MN.map(function (mn, mi) {
-        return { label: mn, value: series[0].totals[mi], selected: state.completedMonth === mi + 1, color: "#5c7a54", onClick: function () { drillMonth(mi + 1, curYear); } };
+        return { label: mn, value: series[0].totals[mi], selected: state.completedMonth === mi + 1,
+          color: (!state.completedMonth && nowMonth === mi + 1) ? "#bf4d62" : null,
+          onClick: function () { drillMonth(mi + 1, curYear); } };
       }), { height: 196, slot: 28, maxBar: 19, hideValues: tyNonZero > 8 }));
       root.appendChild(card);
+
+      // the latest months as big easy rows — same as tapping that month's bar
+      var recent = [];
+      for (var rm = 11; rm >= 0 && recent.length < 3; rm--) if (mat[curYear] && mat[curYear].c[rm] > 0) recent.push(rm);
+      if (recent.length) {
+        var ml = el("div", "ocard omlist");
+        recent.forEach(function (mi) {
+          var on = state.completedMonth === mi + 1 && state.completedMonthYear === curYear;
+          var r = el("button", "omrow" + (on ? " sel" : ""));
+          var cnt2 = mat[curYear].c[mi];
+          var nm = el("span", "omrow-name", MONTHS[mi]);
+          nm.appendChild(el("small", null, " \u00b7 " + cnt2 + " order" + (cnt2 === 1 ? "" : "s")));
+          r.appendChild(nm);
+          r.appendChild(el("span", "omrow-val", money(mat[curYear].t[mi])));
+          r.appendChild(ico("next"));
+          r.onclick = function () { drillMonth(mi + 1, curYear); };
+          ml.appendChild(r);
+        });
+        root.appendChild(ml);
+      }
 
     } else if (VIEW === "years") {
       root.appendChild(legendEl());
       var card2 = el("div", "ocard oyoy-chartcard");
-      card2.appendChild(el("div", "ochart-title", "Each year — all time " + money(grand2)));
-      card2.appendChild(el("div", "oyoy-hint", "👆 Tap a year to see its orders below"));
+      card2.appendChild(el("div", "ochart-lbl", "Every year, all time"));
+      card2.appendChild(el("div", "ochart-num", money(grand2)));
+      card2.appendChild(el("div", "oyoy-hint", "Tap a year to see its orders below"));
       card2.appendChild(barChart(years.map(function (y) {
         return { label: y, value: byYear[y].total, selected: state.completedYearOnly === y, color: yearColor(y), onClick: function () { drillYear(y); } };
       }), { height: 196, slot: 66, maxBar: 52 }));
@@ -1089,7 +1147,7 @@
 
     } else { // yoy — the grouped comparison chart + table
       root.appendChild(legendEl());
-      root.appendChild(el("div", "oyoy-hint", "👆 Tap any month to see those orders below"));
+      root.appendChild(el("div", "oyoy-hint", "Tap any month to see those orders below"));
       var gc = el("div", "ocard oyoy-chartcard");
       gc.appendChild(yoyChart(series, { selectedMonth: state.completedMonth, onMonth: function (mi) { drillMonth(mi + 1); } }));
       root.appendChild(gc);
@@ -1124,7 +1182,7 @@
     // ---- search every finished order: a name, a flavor, a color, a month — anything she wrote down ----
     var cs = el("div", "ohomesearch ocompsearch");
     var ci = el("input"); ci.type = "search";
-    ci.placeholder = "🔍  Search finished orders";
+    ci.placeholder = "Search finished orders";
     ci.setAttribute("autocapitalize", "off"); ci.setAttribute("autocorrect", "off");
     ci.setAttribute("spellcheck", "false"); ci.setAttribute("enterkeyhint", "search");
     ci.value = state.completedSearch || "";
@@ -1201,18 +1259,23 @@
       }
       listWrap.appendChild(strip);
 
-      var curMonth = null, showMonthHeaders = !q; // group by month unless searching
+      var curMonth = null, showMonthHeaders = !q, grp = null, sec = listWrap; // group by month unless searching
       list.forEach(function (o) {
         if (showMonthHeaders) {
           var mk = (o.eventDate || "").slice(0, 7);
-          if (mk !== curMonth) { curMonth = mk; listWrap.appendChild(el("div", "omonth", mk ? monthLabel(mk).toUpperCase() : "NO DATE")); }
+          if (mk !== curMonth) {
+            curMonth = mk; grp = null;
+            sec = el("div", "omsec"); listWrap.appendChild(sec);   // header sticks only within its own month
+            sec.appendChild(el("div", "omonth", mk ? monthLabel(mk) : "No date"));
+          }
         }
-        listWrap.appendChild(orderRow(o, { showDate: !!q }));   // no month headers while searching → year on every row
+        if (!grp) { grp = el("div", "ogroup"); sec.appendChild(grp); }   // a month's rows share one card
+        grp.appendChild(orderRow(o, { showDate: !!q }));   // no month headers while searching, so the year goes on every row
       });
 
       if (!list.length) listWrap.appendChild(el("div", "oempty", q ? "Nothing finished matches \"" + q + "\" — try one word, like a name or a flavor." : "No finished orders match that."));
       if (capped) {
-        var more = el("button", "obtn obtn-plain", "⌄ Show all " + (q ? matchTotal + " matches" : ALL.length + " orders"));
+        var more = el("button", "obtn obtn-plain", "Show all " + (q ? matchTotal + " matches" : ALL.length + " orders"));
         more.onclick = function () { state.completedShowAll = true; fillList(); };
         listWrap.appendChild(more);
       }
@@ -1339,7 +1402,7 @@
       var isPast = mk < monthKey(today);
       var unfinished = group.filter(function (o) { return !o.done && o.kind === "order"; }).length;
       var head = el("div", "omonth" + (isPast && unfinished ? " warn" : ""));
-      head.appendChild(el("span", null, monthLabel(mk).toUpperCase()));
+      head.appendChild(el("span", null, monthLabel(mk)));
       // The header's dollars are the rows actually listed under it (same rules as the Coming
       // Up tile: priced + not tentative). It used to be the WHOLE month even in a filtered
       // view — so "Coming up" showed November's full total above only its remaining orders.
@@ -1361,21 +1424,22 @@
         : (st.worth ? " · " + money(st.worth) : "") + (gTent ? " (+" + gTent + " not confirmed)" : "");
       var sum = el("span", "osum", nOrders + " order" + (nOrders === 1 ? "" : "s") + hdrMoney);
       head.appendChild(sum);
-      wrap.appendChild(head);
+      var sec = el("div", "omsec");   // one section per month: its header sticks only while that month is on screen
+      sec.appendChild(head);
       // this month, whole-month view: spell out how the total splits around today, so it
       // visibly squares with the "Coming Up" number on the home screen
       if (mk === monthKey(today) && !state.filter && gSoFar > 0 && gAhead > 0) {
         // split by DATE (before today / today onward) — exactly how the Coming Up tile counts
-        wrap.appendChild(el("div", "omonth-split", (money(gSoFar) + " before today").replace(/ /g, " ") + "  ·  " + (money(gAhead) + " from today on").replace(/ /g, " ")));
+        sec.appendChild(el("div", "omonth-split", (money(gSoFar) + " before today").replace(/ /g, " ") + "  ·  " + (money(gAhead) + " from today on").replace(/ /g, " ")));
       }
 
-      var body = el("div");
+      var body = el("div", "ogroup");   // the month's rows share one card
       if (isPast && !unfinished && !state.filter) {
         var isOpen = !!state.expandedMonths[mk];   // remembered across renders, so a "back" doesn't re-collapse the month she just opened
         head.className += " collapsed";
         body.hidden = !isOpen;
         head.style.cursor = "pointer";
-        var collapsedTxt = nOrders + " · all done — tap to show";
+        var collapsedTxt = nOrders + " done — tap to show";
         var openTxt = nOrders + " order" + (nOrders === 1 ? "" : "s") + (st.worth ? " · " + money(st.worth) : "");
         sum.textContent = isOpen ? openTxt : collapsedTxt;
         head.onclick = function () {
@@ -1384,14 +1448,15 @@
           sum.textContent = body.hidden ? collapsedTxt : openTxt;
         };
       } else if (isPast && unfinished) {
-        sum.textContent = unfinished + " not marked done ⚠︎";
+        sum.textContent = unfinished + " not marked done";
       }
       group.forEach(function (o) {
         var r = orderRow(o);
         if (!todayAnchor && o.eventDate >= today) todayAnchor = r;
         body.appendChild(r);
       });
-      wrap.appendChild(body);
+      sec.appendChild(body);
+      wrap.appendChild(sec);
     });
     root.appendChild(wrap);
 
@@ -1412,7 +1477,7 @@
     var d = dateOf(o.eventDate);
 
     var rail = el("button", "orail" + (o.done ? " isdone" : ""));
-    rail.appendChild(el("div", "odow", d ? DOW[d.getDay()].toUpperCase() : ""));
+    rail.appendChild(el("div", "odow", d ? DOW[d.getDay()] : ""));
     var dayEl = el("div", "oday", o.done ? "✓" : (d ? String(d.getDate()) : "?"));
     if (!o.done && !o.dateConfirmed) { dayEl.textContent = (d ? d.getDate() : "?") + "?"; dayEl.className += " oq"; }
     rail.appendChild(dayEl);
@@ -1427,16 +1492,14 @@
     var body = el("div", "obody");
     var nm = el("div", "oname");
     if (o.name) nm.textContent = o.name; else { nm.appendChild(el("span", "odim", "No name yet")); }
-    if (o.photos && o.photos.length) nm.appendChild(document.createTextNode("  🖼️"));
-    if (SRC_GLYPH[o.source]) nm.appendChild(document.createTextNode(" " + SRC_GLYPH[o.source]));
-    if (o.invoicedAt) nm.appendChild(document.createTextNode(" 📄"));
+    if (o.invoicedAt) nm.appendChild(ico("invoice", "oico-sm"));   // a small page mark = an invoice has been made
     body.appendChild(nm);
 
     // when there's no month header above (search results), spell out the full date incl. year
     if (opts.showDate && o.eventDate) body.appendChild(el("div", "orow-date", fmtShortYear(o.eventDate)));
 
     var what = (o.what || "").replace(/\s+/g, " ").trim();
-    var w = el("div", "owhat" + (what ? "" : " empty"), what ? (what.length > 64 ? what.slice(0, 64) + "…" : what) : "⚠︎ Nothing written down yet");
+    var w = el("div", "owhat" + (what ? "" : " empty"), what ? (what.length > 64 ? what.slice(0, 64) + "…" : what) : "Nothing written down yet");
     body.appendChild(w);
 
     var meta = el("div", "ometa");
@@ -1458,7 +1521,7 @@
       var im2 = el("img", "othumb"); im2.alt = ""; im2.loading = "lazy"; im2.src = o.thumbUrls[0];
       row.appendChild(im2);
     } else if (o.videoUrls && o.videoUrls.length) {   // video-only order still gets a marker
-      var vm = el("div", "othumb ovidmark", "🎬");
+      var vm = el("div", "othumb ovidmark"); vm.appendChild(ico("play"));
       row.appendChild(vm);
     } else if (o.photos && o.photos.length) {          // photos she added in the app
       var img = el("img", "othumb"); img.alt = "";
@@ -1495,8 +1558,8 @@
       return e;
     }
     e.appendChild(el("h3", null, "No orders yet"));
-    e.appendChild(el("p", null, "Tap 📄 Make an Invoice to write down your first one — the order is created automatically. Or paste one straight from your Notes."));
-    var b2 = el("button", "obtn obtn-plain", "📋 Paste a note from Notes");
+    e.appendChild(el("p", null, "Tap Make an invoice to write down your first one — the order is created automatically. Or paste one straight from your Notes."));
+    var b2 = el("button", "obtn obtn-plain", "Paste a note from Notes");
     b2.onclick = function () { go("#/new?paste=1"); };
     e.appendChild(b2);
     return e;
@@ -1506,7 +1569,9 @@
   function renderCalendar() {
     var mk = state.calMonth;
     var head = el("div", "ocalhead");
-    var prev = el("button", null, "‹"), next = el("button", null, "›");
+    var prev = el("button"), next = el("button");
+    prev.appendChild(ico("back")); prev.setAttribute("aria-label", "Previous month");
+    next.appendChild(ico("next")); next.setAttribute("aria-label", "Next month");
     var title = el("div", "ocaltitle", monthLabel(mk));
     var todayBtn = el("button", null, "Today");
     prev.onclick = function () { state.calMonth = shiftMonth(mk, -1); state.tickerMonth = state.calMonth; router(); };
@@ -1550,7 +1615,7 @@
     for (var t = 1; t <= trail; t++) grid.appendChild(cell(t, "", true));
     root.appendChild(grid);
 
-    var pr = el("button", "obtn obtn-plain", "🖨 Print this month");
+    var pr = el("button", "obtn obtn-plain", "Print this month");
     pr.onclick = function () { window.print(); };
     root.appendChild(pr);
 
@@ -1560,7 +1625,7 @@
     if (!monthOrders.length) {
       ag.appendChild(el("div", "oempty", "No orders in " + monthLabel(mk) + "."));
     } else {
-      var curDay = null;
+      var curDay = null, dayGrp = null;
       monthOrders.forEach(function (o) {
         if (o.eventDate !== curDay) {
           curDay = o.eventDate;
@@ -1570,8 +1635,9 @@
           var cnt = byDay[o.eventDate].length;
           h.appendChild(el("span", "oc", cnt + " order" + (cnt === 1 ? "" : "s")));
           ag.appendChild(h);
+          dayGrp = el("div", "ogroup"); ag.appendChild(dayGrp);   // a day's orders share one card
         }
-        ag.appendChild(orderRow(o));
+        dayGrp.appendChild(orderRow(o));
       });
     }
     root.appendChild(ag);
@@ -1584,7 +1650,7 @@
     var pasteMode = /paste=1/.test(location.hash);
 
     root.appendChild(topbar("Back to my orders", existing ? "#/order/" + existing.id : "#/orders"));
-    root.appendChild(el("h2", null, isNew ? "New Order" : "Change this order"));
+    root.appendChild(el("h2", null, isNew ? "New order" : "Change this order"));
 
     if (isNew && pasteMode) {
       root.appendChild(buildPasteBox(function (parsed) {
@@ -1613,7 +1679,7 @@
     }
     renderFormInto(o, isNew);
   }
-  function renderForm2(o, isNew) { root.appendChild(topbar("Back to my orders", isNew ? "#/orders" : "#/order/" + o.id)); root.appendChild(el("h2", null, isNew ? "New Order" : "Change this order")); renderFormInto(o, isNew); }
+  function renderForm2(o, isNew) { root.appendChild(topbar("Back to my orders", isNew ? "#/orders" : "#/order/" + o.id)); root.appendChild(el("h2", null, isNew ? "New order" : "Change this order")); renderFormInto(o, isNew); }
 
   function renderFormInto(o, isNew) {
     var form = el("div");
@@ -1668,7 +1734,7 @@
     var handleWrap = el("div"); handleWrap.style.marginTop = "10px";
     var handleIn = textInput(o.handle, "nono (really Mary)", { autocorrect: "off", autocapitalize: "off", spellcheck: "false" });
     handleIn.oninput = function () { o.handle = handleIn.value; saveDraft(); };
-    var hl = el("label", null, "Their Instagram name"); hl.style.cssText = "display:block;font-size:17px;font-weight:800;margin:10px 0 6px";
+    var hl = el("label", "osublabel", "Their Instagram name");
     handleWrap.appendChild(hl); handleWrap.appendChild(handleIn);
     function syncHandle() { handleWrap.style.display = o.source === "instagram" ? "" : "none"; }
     var srcRow = chipRow(SOURCES, o.source, function (v) { o.source = v; syncHandle(); saveDraft(); });
@@ -1685,7 +1751,7 @@
     var photoField = el("div", "ofield");
     photoField.appendChild(el("label", null, "Photos"));
     var drop = el("div", "odrop");
-    drop.appendChild(el("div", null, "📷 Add a photo"));
+    drop.appendChild(el("div", null, "Add a photo"));
     drop.appendChild(el("small", null, "or paste one you copied"));
     var fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.multiple = true; fileIn.style.display = "none";
     var strip = el("div", "ophotos");
@@ -1730,7 +1796,7 @@
           });
         });
       });
-      chain.then(function () { drop.firstChild.textContent = "📷 Add a photo"; saveDraft(); });
+      chain.then(function () { drop.firstChild.textContent = "Add a photo"; saveDraft(); });
     }
     drop.onclick = function () { fileIn.click(); };
     fileIn.onchange = function () { addFiles(fileIn.files); fileIn.value = ""; };
@@ -1813,7 +1879,7 @@
 
     /* disclosure */
     var det = el("details", "odisclose");
-    var sum = el("summary", null, "➕ Add more (pick up, delivery, notes)");
+    var sum = el("summary", null, "+ Add more (pick up, delivery, notes)");
     det.appendChild(sum);
     var more = el("div");
     det.appendChild(more);
@@ -1859,7 +1925,7 @@
       }
     }
     moreField("Pick up or delivery?", chipRow([
-      { v: "pickup", label: "🛍️ Pick up" }, { v: "delivery", label: "🚚 Delivery" }
+      { v: "pickup", label: "Pick up" }, { v: "delivery", label: "Delivery" }
     ], o.fulfillment, function (v) { o.fulfillment = v; paintFulfill(); saveDraft(); }));
     more.appendChild(fulfillExtra);
     paintFulfill();
@@ -1902,7 +1968,7 @@
     more.appendChild(t2);
 
     /* save */
-    var save = el("button", "obtn obtn-primary", "💾 Save Order");
+    var save = el("button", "obtn obtn-primary", "Save order");
     save.onclick = function () {
       // commit payment state
       var depC = parseMoney(depIn.value);
@@ -1923,7 +1989,7 @@
     form.appendChild(save);
 
     if (!isNew) {
-      var del = el("button", "obtn obtn-danger", "🗑️ Delete this order");
+      var del = el("button", "obtn obtn-danger", "Delete this order");
       del.onclick = function () {
         if (!confirm("Delete this order? It will be removed from your list.")) return;
         var real = getOrder(o.id);
@@ -1941,9 +2007,9 @@
     box.appendChild(el("h3", null, "Paste a note"));
     var ta = el("textarea");
     ta.rows = 6; ta.placeholder = "Paste one note from your Notes app here…";
-    ta.style.cssText = "width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--o-line);border-radius:14px";
+    ta.className = "opaste";
     box.appendChild(ta);
-    var b = el("button", "obtn obtn-plain", "Read it →");
+    var b = el("button", "obtn obtn-plain", "Read it");
     b.onclick = function () {
       var parsed = parseNote(ta.value);
       if (!parsed) { alert("Could not read that. You can type it in below instead."); return; }
@@ -2066,7 +2132,7 @@
       var dc = el("div", "ocard");
       dc.appendChild(el("h3", null, "Documents"));
       o.docUrls.forEach(function (doc) {
-        var a = el("a", "obtn obtn-plain odoclink", "📄 " + (doc.name || "View document"));
+        var a = el("a", "obtn obtn-plain odoclink", doc.name || "View document");
         a.href = doc.url; a.target = "_blank"; a.rel = "noopener";
         dc.appendChild(a);
       });
@@ -2133,15 +2199,16 @@
     wc.appendChild(el("p", null, lines.join("\n") || "—"));
     d.appendChild(wc);
 
-    var bDone = el("button", "obtn " + (o.done ? "obtn-plain" : "obtn-primary"), o.done ? "↩︎ Not done after all" : "✅ Mark as done");
+    var bDone = el("button", "obtn " + (o.done ? "obtn-plain" : "obtn-primary"));
+    if (o.done) bDone.textContent = "Not done after all"; else withIcon(bDone, "check", "Mark as done");
     bDone.onclick = function () { var r = getOrder(o.id); r.done = !r.done; r.doneAt = r.done ? nowISO() : null; upsert(r); router(); };
     d.appendChild(bDone);
 
-    var bInv = el("button", "obtn obtn-secondary", o.invoicedAt ? "📄 Invoice made " + fmtShort(o.invoicedAt.slice(0, 10)) + " · Make another" : "📄 Make an invoice for this order");
+    var bInv = el("button", "obtn obtn-secondary", o.invoicedAt ? "Invoice made " + fmtShort(o.invoicedAt.slice(0, 10)) + " · Make another" : "Make an invoice for this order");
     bInv.onclick = function () { go("#/invoice?from=" + o.id); };
     d.appendChild(bInv);
 
-    var bEdit = el("button", "obtn obtn-plain", "✏️ Change this order");
+    var bEdit = el("button", "obtn obtn-plain", "Change this order");
     bEdit.onclick = function () { go("#/edit/" + o.id); };
     d.appendChild(bEdit);
 
@@ -2152,7 +2219,7 @@
   function paymentAdder(o) {
     var wrap = el("div");
     var bal = balance(o);
-    var open = el("button", "obtn obtn-primary", "💵 Enter a payment");
+    var open = el("button", "obtn obtn-secondary", "Enter a payment");
     wrap.appendChild(open);
 
     var half = o.totalCents != null ? Math.round(o.totalCents / 2) : null;
@@ -2196,7 +2263,7 @@
     mf.appendChild(chips);
     panel.appendChild(mf);
 
-    var save = el("button", "obtn obtn-primary", "✓ Save this payment");
+    var save = el("button", "obtn obtn-primary", "Save this payment");
     save.onclick = function () {
       var c = parseMoney(amt.value);
       if (!c) { alert("Type how much they paid."); return; }
@@ -2229,7 +2296,7 @@
   function openLightboxURL(url) {
     var lb = el("div", "olightbox");
     var img = el("img"); img.src = url;
-    var back = el("button", "obtn obtn-secondary", "‹ Back");
+    var back = el("button", "obtn obtn-secondary", "Back");
     back.style.maxWidth = "220px";
     back.onclick = function () { lb.remove(); };
     lb.appendChild(img); lb.appendChild(back);
@@ -2241,7 +2308,7 @@
       if (!u) return;
       var lb = el("div", "olightbox");
       var img = el("img"); img.src = u;
-      var back = el("button", "obtn obtn-secondary", "‹ Back");
+      var back = el("button", "obtn obtn-secondary", "Back");
       back.style.maxWidth = "220px";
       back.onclick = function () { lb.remove(); URL.revokeObjectURL(u); };
       lb.appendChild(img); lb.appendChild(back);
@@ -2459,7 +2526,7 @@
     bar.appendChild(el("span", null, DB.meta.lastBackupAt
       ? "It's been " + days + " days since you saved your orders."
       : "Save a copy of your orders so you can never lose them."));
-    var b = el("button", null, "SAVE MY ORDERS");
+    var b = el("button", null, "Save my orders");
     b.onclick = function () { doBackup(); };
     bar.appendChild(b);
     var s = el("button", null, "Later");
@@ -2492,7 +2559,7 @@
 
   function renderSettings() {
     root.appendChild(topbar("Back to my orders", "#/"));
-    root.appendChild(el("h2", null, "Backup & Settings"));
+    root.appendChild(el("h2", null, "Backup and settings"));
 
     root.appendChild(safetyLine());
 
@@ -2502,7 +2569,7 @@
       cc.appendChild(el("p", null, "On. Every order is saved to the cloud automatically — you don't have to do anything."));
       var st = el("div", "ohint", CLOUD.lastPullAt ? "Last checked " + new Date(CLOUD.lastPullAt).toLocaleString() : "");
       cc.appendChild(st);
-      var sn = el("button", "obtn obtn-plain", "↻ Check now");
+      var sn = el("button", "obtn obtn-plain", "Check now");
       sn.onclick = function () { backoff = 2000; runSync(); };
       cc.appendChild(sn);
     } else {
@@ -2510,7 +2577,7 @@
       var ti = el("input"); ti.type = "text"; ti.placeholder = "your code";
       ti.setAttribute("autocapitalize", "off"); ti.setAttribute("autocorrect", "off");
       ti.setAttribute("spellcheck", "false"); ti.setAttribute("autocomplete", "off");
-      ti.style.cssText = "width:100%;font:inherit;font-size:22px;font-weight:700;text-align:center;padding:16px;border:1px solid var(--o-line-2);border-radius:14px;margin-top:12px;min-height:64px";
+      ti.className = "ocodebox";
       cc.appendChild(ti);
 
       var msg = el("div", "ohint", "");
@@ -2549,7 +2616,7 @@
     var c1 = el("div", "ocard");
     c1.appendChild(el("h3", null, "Save a copy"));
     c1.appendChild(el("p", null, "This saves all your orders into one file. Save it to Files → iCloud Drive. Do this once a week."));
-    var b1 = el("button", "obtn obtn-primary", "💾 SAVE MY ORDERS");
+    var b1 = el("button", "obtn obtn-primary", "Save my orders");
     b1.onclick = doBackup;
     c1.appendChild(b1);
     if (DB.meta.lastBackupAt) c1.appendChild(el("div", "ohint", "Last saved " + fmtLong(DB.meta.lastBackupAt.slice(0, 10))));
@@ -2617,7 +2684,7 @@
         try { n = JSON.parse(s.json).orders.filter(function (o) { return !o.deletedAt; }).length; } catch (e) { }
         var d = new Date(s.at);
         var b = el("button", "obtn obtn-plain");
-        b.textContent = "↩︎ " + d.toLocaleString() + " — " + n + " orders";
+        b.textContent = d.toLocaleString() + " — " + n + " orders";
         b.style.fontSize = "16px";
         b.onclick = function () {
           if (!confirm("Go back to the copy from " + d.toLocaleString() + "?\n\nIt has " + n + " orders. Your current list will be saved as another copy first.")) return;
@@ -2653,7 +2720,7 @@
       "Everything is saved on this device only. There is no account and nothing syncs.",
       "Always open Blossoms from the flower icon on your Home Screen — not from Safari.",
       "Don't delete the Home Screen icon. That deletes your orders.",
-      "Tap SAVE MY ORDERS once a week and save it to iCloud Drive.",
+      "Tap Save my orders once a week and save it to iCloud Drive.",
       "Photos are not in the backup file — keep the Instagram and email messages like you do now."
     ].forEach(function (t) { ul.appendChild(el("li", null, t)); });
     c4.appendChild(ul);
@@ -2791,21 +2858,21 @@
   /* ---- the saved-invoice list ---- */
   function renderInvoices() {
     root.appendChild(topbar("Back", "#/"));
-    root.appendChild(el("h2", null, "My Invoices"));
+    root.appendChild(el("h2", null, "My invoices"));
 
     var list = liveInvoices();
     if (!list.length) {
       var e0 = el("div", "oempty");
       e0.appendChild(el("h3", null, "No invoices yet"));
       e0.appendChild(el("p", null, "Every invoice you make is kept here, so you can open it again and change it."));
-      var nb = el("button", "obtn obtn-primary", "📄 Make an Invoice");
+      var nb = withIcon(el("button", "obtn obtn-primary"), "invoice", "Make an invoice");
       nb.onclick = function () { INV.currentId = null; go("#/invoice?new=1"); };
       e0.appendChild(nb);
       root.appendChild(e0);
       return;
     }
 
-    var nb2 = el("button", "obtn obtn-primary", "📄 Make a new Invoice");
+    var nb2 = withIcon(el("button", "obtn obtn-primary"), "invoice", "Make a new invoice");
     nb2.onclick = function () { INV.currentId = null; go("#/invoice?new=1"); };
     root.appendChild(nb2);
 
@@ -2813,7 +2880,7 @@
       var card = el("div", "orow");
       var rail = el("div", "orail");
       var d = dateOf(inv.date);
-      rail.appendChild(el("div", "odow", d ? DOW[d.getDay()].toUpperCase() : ""));
+      rail.appendChild(el("div", "odow", d ? DOW[d.getDay()] : ""));
       rail.appendChild(el("div", "oday", d ? String(d.getDate()) : "—"));
       card.appendChild(rail);
 
@@ -2824,21 +2891,23 @@
       var meta = el("div", "ometa");
       if (inv.totalCents) meta.appendChild(el("span", "ototal", money(inv.totalCents)));
       if (inv.pdfAt) meta.appendChild(el("span", null, "Sent " + fmtShort(inv.pdfAt.slice(0, 10))));
-      else meta.appendChild(el("span", "oinv-draft", "✏️ Draft — tap to finish"));
+      else meta.appendChild(el("span", "oinv-draft", "Draft — tap to finish"));
       body.appendChild(meta);
       card.appendChild(body);
 
       card.onclick = function () { go("#/invoice?inv=" + inv.id); };
-      root.appendChild(card);
+      // the invoice and its delete button are one card, so it's clear which one a delete belongs to
+      var invCard = el("div", "oinvcard");
+      invCard.appendChild(card);
 
-      var del = el("button", "obtn obtn-danger", "🗑️ Delete this invoice");
-      del.style.marginTop = "-4px";
+      var del = withIcon(el("button", "oinvdel"), "trash", "Delete this invoice");
       del.onclick = function (ev) {
         ev.stopPropagation();
         if (!confirm("Delete the invoice for " + (inv.billTo || "this customer") + "?")) return;
         inv.deletedAt = nowISO(); inv.updatedAt = nowISO(); saveInvoices(); markInvDirty(inv.id); router();
       };
-      root.appendChild(del);
+      invCard.appendChild(del);
+      root.appendChild(invCard);
     });
   }
 
@@ -2957,7 +3026,7 @@
         saveCloud();
         // never rebuild the screen under her keyboard (a search box or a form) — the next tap re-renders anyway
         var typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
-        if (n && !typing) router();
+        if (n && !typing && (!invoiceScreen || invoiceScreen.hidden)) router();   // never redraw under an open invoice form
         return n;
       });
   }
@@ -3301,7 +3370,7 @@
   // ---- keep the home-screen app current (iOS standalone PWAs cache index.html hard, so
   //      new code never loads on its own). Poll a tiny no-store version.json; when a newer
   //      build is live, reload to a build-stamped URL that dodges the cache. ----
-  var BUILD = 34;  // keep in sync with version.json "build" AND the ?v= in index.html
+  var BUILD = 35;  // keep in sync with version.json "build" AND the ?v= in index.html
   var lastVerCheck = 0;
   function checkForUpdate() {
     var now = Date.now();

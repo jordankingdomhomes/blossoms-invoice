@@ -9,142 +9,143 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Blossoms">
-<meta name="theme-color" content="#fdf8f4">
+<meta name="theme-color" content="#fbf8f5">
 <style>
   @font-face{font-family:'Lexend Exa'; font-weight:400; font-display:swap; src:url('lexendexa400.ttf') format('truetype');}
   @font-face{font-family:'Lexend Exa'; font-weight:700; font-display:swap; src:url('lexendexa700.ttf') format('truetype');}
   @font-face{font-family:'Great Vibes'; font-weight:400; font-display:swap; src:url('greatvibes.ttf') format('truetype');}
+  /* v35 look: flat white cards, hairline borders, one accent (rose) for the main action,
+     line icons instead of emoji. Sizes stay senior-proof: big type, big tap targets. */
   :root{
-    --bg:#fdf8f4; --card:#ffffff; --ink:#40372f; --muted:#94897f;
-    --green:#5f7355; --pink:#e79aa2; --pink-deep:#d47f8b; --pink-soft:#f7e7ea;
-    --line:#ece3da; --shadow:0 6px 22px rgba(120,90,80,.10);
+    --bg:#fbf8f5; --bg-2:#f3ede7; --card:#ffffff; --ink:#2a2320; --ink-2:#5e544d; --muted:#776c64;
+    --green:#2f5a37; --pink:#bf4d62; --pink-deep:#9c3f52; --pink-soft:#faeef0; --pink-line:#efcdd4;
+    --line:#eae2da; --line-2:#ddd3c9;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0; padding:0}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--bg); color:var(--ink); font-size:19px; line-height:1.45;
-    padding-bottom:180px;
+    padding-bottom:calc(72px + env(safe-area-inset-bottom));
   }
-  .wrap{max-width:640px; margin:0 auto; padding:0 16px}
+  .wrap{max-width:640px; margin:0 auto; padding:0 18px}
 
   /* Header */
-  header{
-    text-align:center; padding:22px 16px 8px;
-  }
-  header img{width:96px; height:96px; object-fit:contain; display:block; margin:0 auto 6px}
-  header h1{font-size:23px; margin:0; color:var(--green); font-weight:800; letter-spacing:.3px}
+  header{max-width:640px; margin:0 auto; text-align:left; padding:14px 18px 2px}
+  header h1{font-size:28px; margin:0; color:var(--ink); font-weight:700; letter-spacing:-.5px; line-height:1.2}
   header p{margin:4px 0 0; color:var(--muted); font-size:17px}
 
   /* Cards */
   .card{
-    background:var(--card); border:1px solid var(--line); border-radius:20px;
-    padding:18px 18px 20px; margin:14px 0; box-shadow:var(--shadow);
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px; margin:14px 0;
   }
   .steprow{display:flex; align-items:center; gap:12px; margin-bottom:12px}
   .num{
-    flex:0 0 auto; width:38px; height:38px; border-radius:50%;
-    background:var(--pink-soft); color:var(--pink-deep); font-weight:800; font-size:20px;
+    flex:0 0 auto; width:34px; height:34px; border-radius:50%;
+    background:var(--bg-2); color:var(--ink-2); font-weight:600; font-size:18px;
     display:flex; align-items:center; justify-content:center;
   }
-  .steprow h2{font-size:21px; margin:0; font-weight:800}
-  .hint{color:var(--muted); font-size:16px; margin:-4px 0 12px 50px}
+  .steprow h2{font-size:20px; margin:0; font-weight:700; letter-spacing:-.2px}
+  .hint{color:var(--muted); font-size:16px; margin:-4px 0 12px 46px}
 
-  label{display:block; font-weight:700; margin:0 0 6px; font-size:18px}
+  label{display:block; font-weight:600; margin:0 0 6px; font-size:17px}
   input,textarea,select{
-    width:100%; font:inherit; font-size:20px; color:var(--ink); background:#fff;
-    border:2px solid var(--line); border-radius:14px; padding:14px 14px; min-height:58px;
+    width:100%; font:inherit; font-size:19px; color:var(--ink); background:#fff;
+    border:1px solid var(--line-2); border-radius:14px; padding:14px 14px; min-height:58px;
   }
   textarea{min-height:88px; resize:vertical; line-height:1.4}
-  input:focus,textarea:focus,select:focus{outline:none; border-color:var(--pink)}
-  ::placeholder{color:#c3b8ad}
+  input:focus,textarea:focus,select:focus{outline:none; border-color:var(--pink); box-shadow:0 0 0 3px var(--pink-soft)}
+  ::placeholder{color:var(--muted); opacity:1}
 
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    font:inherit; font-weight:800; cursor:pointer; border:none; border-radius:16px;
-    padding:14px 18px; min-height:56px; font-size:19px;
+    font:inherit; font-weight:600; cursor:pointer; border:1px solid transparent; border-radius:14px;
+    padding:14px 18px; min-height:58px; font-size:18px;
   }
-  .btn-lite{background:var(--pink-soft); color:var(--pink-deep)}
-  .btn-lite:active{background:#f0d7dc}
-  .btn-ghost{background:#fff; color:var(--green); border:2px solid var(--line)}
-  .btn-add{width:100%; background:var(--pink-soft); color:var(--pink-deep); margin-top:6px}
-  .btn-add:active{background:#f0d7dc}
+  .btn-lite{background:var(--card); color:var(--pink-deep); border-color:var(--pink-line)}
+  .btn-lite:active{background:var(--pink-soft)}
+  .btn-ghost{background:#fff; color:var(--ink); border-color:var(--line-2)}
+  .btn-add{width:100%; background:var(--card); color:var(--pink-deep); border-color:var(--pink-line); margin-top:6px}
+  .btn-add:active{background:var(--pink-soft)}
+  .ic{width:22px; height:22px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
 
   /* Date quick row */
   .dateRow{display:flex; gap:10px; flex-wrap:wrap}
   .dateRow input[type=date]{flex:1 1 200px}
   .todayBtn{flex:0 0 auto; padding:14px 22px}
-  .dateEcho{margin-top:10px; color:var(--green); font-weight:700; font-size:18px}
+  .dateEcho{margin-top:10px; color:var(--ink); font-weight:600; font-size:18px}
 
   /* Delivery / Pickup toggle */
-  .segwrap{display:flex; gap:10px; margin-bottom:16px}
+  .segwrap{display:flex; gap:4px; margin-bottom:16px; background:var(--bg-2); padding:4px; border-radius:16px}
   .seg{
-    flex:1; padding:16px 8px; border:2px solid var(--line); background:#fff; border-radius:16px;
-    font:inherit; font-weight:800; font-size:19px; color:var(--muted); cursor:pointer;
+    flex:1; min-height:56px; padding:12px 8px; border:1px solid transparent; background:transparent; border-radius:12px;
+    font:inherit; font-weight:600; font-size:18px; color:var(--ink-2); cursor:pointer;
     display:flex; align-items:center; justify-content:center; gap:8px;
   }
-  .seg.active{border-color:var(--pink); background:var(--pink-soft); color:var(--pink-deep)}
-  .seg:active{transform:translateY(1px)}
+  .seg.active{border-color:var(--pink); background:var(--card); box-shadow:inset 0 0 0 1px var(--pink); color:var(--pink-deep)}
   .pickupBox{
-    display:flex; gap:16px; align-items:center; background:#f3f7f0; border:2px solid #e0e9d7;
-    border-radius:16px; padding:18px 20px;
+    display:flex; gap:14px; align-items:center; background:var(--bg); border:1px solid var(--line);
+    border-radius:14px; padding:16px 18px;
   }
-  .pickupBox .pu-ic{font-size:32px; line-height:1}
-  .pickupBox .pu-t{font-weight:800; color:var(--green); font-size:16px; margin-bottom:3px; letter-spacing:.3px}
-  .pickupBox .pu-a{font-size:20px; font-weight:700; color:var(--ink); line-height:1.35}
+  .pickupBox .pu-ic{line-height:1; color:var(--muted); display:flex}
+  .pickupBox .pu-ic .ic{width:26px; height:26px}
+  .pickupBox .pu-t{font-weight:600; color:var(--muted); font-size:16px; margin-bottom:3px}
+  .pickupBox .pu-a{font-size:19px; font-weight:600; color:var(--ink); line-height:1.35}
 
   /* Address autocomplete */
   .ac{position:relative}
   .aclist{
     position:absolute; left:0; right:0; top:calc(100% + 4px); z-index:200;
-    background:#fff; border:2px solid var(--line); border-radius:14px; overflow:hidden;
-    box-shadow:var(--shadow); display:none;
+    background:#fff; border:1px solid var(--line-2); border-radius:14px; overflow:hidden;
+    box-shadow:0 10px 28px rgba(42,35,32,.14); display:none;
   }
   .aclist.show{display:block}
-  .acitem{padding:14px 14px; border-bottom:1px solid var(--line); cursor:pointer; font-size:17px}
+  .acitem{padding:14px 14px; border-bottom:1px solid var(--line); cursor:pointer; font-size:17px; min-height:56px}
   .acitem:last-child{border-bottom:none}
   .acitem:active,.acitem.hl{background:var(--pink-soft)}
-  .acitem small{display:block; color:var(--muted); font-size:14px; margin-top:2px}
-  .acnote{color:var(--muted); font-size:14px; padding:8px 4px 0}
+  .acitem small{display:block; color:var(--muted); font-size:15px; margin-top:2px}
+  .acnote{color:var(--muted); font-size:15px; padding:8px 4px 0}
 
   /* Items */
-  .item{border:2px solid var(--line); border-radius:16px; padding:14px; margin:12px 0; position:relative; background:#fffdfb}
+  .item{border:1px solid var(--line-2); border-radius:14px; padding:12px 14px 14px; margin:12px 0; position:relative; background:#fff}
+  .item > .itemLbl{min-height:40px; display:flex; align-items:center; padding-right:52px}
   .item .rm{
-    position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%;
-    border:none; background:#f6eae6; color:#b06a6a; font-size:20px; font-weight:800; cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
+    position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%;
+    border:none; background:var(--bg-2); color:var(--ink-2); font-size:22px; font-weight:600; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; padding:0; line-height:1;
   }
-  .item .rm:active{background:#efd9d3}
+  .item .rm:active{background:var(--line-2)}
   .priceWrap{position:relative; margin-top:10px}
   .priceWrap .dol{position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:20px}
   .priceWrap input{padding-left:32px}
-  .itemLbl{font-size:15px; color:var(--muted); font-weight:700; margin-bottom:5px}
+  .itemLbl{font-size:16px; color:var(--muted); font-weight:600; margin-bottom:5px}
 
   .totalBox{
-    margin-top:14px; background:var(--pink-soft); border-radius:16px; padding:14px 18px;
+    margin-top:14px; background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:14px 18px;
     display:flex; justify-content:space-between; align-items:center;
   }
-  .totalBox .t{font-size:18px; font-weight:700; color:var(--pink-deep)}
-  .totalBox .v{font-size:28px; font-weight:800; color:var(--pink-deep)}
+  .totalBox .t{font-size:18px; font-weight:600; color:var(--ink-2)}
+  .totalBox .v{font-size:28px; font-weight:700; color:var(--ink); letter-spacing:-.6px}
   .balLine{display:flex; justify-content:space-between; font-size:17px; color:var(--muted); margin-top:8px; padding:0 4px}
   .balLine b{color:var(--ink)}
 
   /* Collapsible */
   details.adv{margin:14px 0}
   details.adv>summary{
-    list-style:none; cursor:pointer; background:#fff; border:1px solid var(--line);
-    border-radius:20px; padding:16px 18px; font-weight:800; font-size:18px; color:var(--green);
-    box-shadow:var(--shadow); display:flex; align-items:center; gap:10px;
+    list-style:none; cursor:pointer; background:#fff; border:1px solid var(--line-2);
+    border-radius:16px; padding:16px 18px; font-weight:600; font-size:18px; color:var(--ink);
+    min-height:60px; display:flex; align-items:center; gap:10px;
   }
   details.adv>summary::-webkit-details-marker{display:none}
-  details.adv>summary .chev{margin-left:auto; transition:transform .2s}
+  details.adv>summary .chev{margin-left:auto; transition:transform .2s; color:var(--muted)}
   details.adv[open]>summary .chev{transform:rotate(180deg)}
   .advbody{padding:6px 2px 2px}
   .fieldgap{margin-top:14px}
 
   /* Preview */
   .previewCard{padding:0; overflow:hidden}
-  .previewHead{padding:14px 18px; font-weight:800; color:var(--green); border-bottom:1px solid var(--line); font-size:18px}
+  .previewHead{padding:14px 18px; font-weight:600; color:var(--ink-2); border-bottom:1px solid var(--line); font-size:17px}
   .paper{background:#fff; padding:26px 26px 30px; font-size:12px; color:#2f2a25;
     font-family:'Lexend Exa',-apple-system,sans-serif; letter-spacing:.2px}
   .paper .plogo{width:120px; display:block; margin:0 auto 14px}
@@ -163,36 +164,32 @@
   .pfoot .sig .ty{font-family:'Great Vibes',"Snell Roundhand",cursive; font-size:34px; line-height:1; color:#3a332d}
   .muted{color:#8a807760}
 
-  /* Sticky action bar */
-  .bar{
-    position:fixed; left:0; right:0; bottom:0; z-index:60;
-    background:linear-gradient(180deg, rgba(253,248,244,0) 0%, var(--bg) 26%);
-    padding:14px 16px calc(16px + env(safe-area-inset-bottom));
-  }
-  .bar .inner{max-width:640px; margin:0 auto}
+  /* Action bar: the two buttons close the form, right under the preview — in the page flow,
+     so they can never sit on top of the end of the invoice she's checking */
+  .bar{padding:4px 18px 0}
+  .bar .inner{max-width:604px; margin:0 auto}
   .bigbtn{
-    width:100%; background:var(--pink-deep); color:#fff; font-size:23px; font-weight:800;
-    border:none; border-radius:20px; padding:20px; min-height:70px; cursor:pointer;
-    box-shadow:0 8px 24px rgba(212,127,139,.45); display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; background:var(--pink); color:#fff; font:inherit; font-size:21px; font-weight:600;
+    border:1px solid transparent; border-radius:18px; padding:16px; min-height:68px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:10px;
   }
-  .bigbtn:active{transform:translateY(1px)}
+  .bigbtn:active{background:var(--pink-deep)}
   .bigbtn[disabled]{opacity:.55}
-  .btn-draft{background:#fff; color:var(--pink-deep); box-shadow:none; border:2px solid var(--line);
-    font-size:19px; min-height:56px; padding:14px; margin-bottom:10px}
+  .btn-draft{background:#fff; color:var(--pink-deep); border-color:var(--pink-line);
+    font-size:18px; min-height:56px; padding:12px; margin-bottom:10px}
   .btn-draft:active{background:var(--pink-soft)}
 
   /* Toast */
   .toast{
-    position:fixed; left:50%; bottom:110px; transform:translateX(-50%);
-    background:#3f4a38; color:#fff; padding:14px 20px; border-radius:14px; font-weight:700;
-    box-shadow:var(--shadow); z-index:80; max-width:88%; text-align:center; font-size:17px;
+    position:fixed; left:50%; bottom:calc(220px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:14px 20px; border-radius:14px; font-weight:600;
+    z-index:80; max-width:88%; text-align:center; font-size:17px;
     opacity:0; pointer-events:none; transition:opacity .25s, bottom .25s;
   }
-  .toast.show{opacity:1; bottom:120px}
+  /* floats above the two buttons at the end of the form, never on top of them */
+  .toast.show{opacity:1; bottom:calc(230px + env(safe-area-inset-bottom))}
   #screen-invoice[hidden]{display:none}
 
-  /* While the suggestion list is open, hide the sticky button so it can never cover the list */
-  body.addr-open .bar{display:none}
 </style>
 </head>
 <body>
@@ -200,8 +197,7 @@
 
   <div id="screen-invoice" hidden>
   <header>
-    <img src="logo.png" alt="Blossoms by Michele">
-    <h1>Invoice Maker</h1>
+    <h1>Invoice maker</h1>
     <p>Fill in the blanks, then tap the pink button.</p>
   </header>
 
@@ -211,7 +207,7 @@
     <div class="card">
       <div class="steprow"><div class="num">1</div><h2>When is it for?</h2></div>
       <div class="dateRow">
-        <button type="button" class="btn todayBtn btn-lite" id="todayBtn">📅 Today</button>
+        <button type="button" class="btn todayBtn btn-lite" id="todayBtn">Today</button>
         <input type="date" id="deliveryDate">
       </div>
       <div class="dateEcho" id="dateEcho"></div>
@@ -227,8 +223,8 @@
     <div class="card">
       <div class="steprow"><div class="num">3</div><h2>Where is it going?</h2></div>
       <div class="segwrap">
-        <button type="button" class="seg active" id="segDelivery">🚚 Delivery</button>
-        <button type="button" class="seg" id="segPickup">🛍️ Pick-Up</button>
+        <button type="button" class="seg active" id="segDelivery">Delivery</button>
+        <button type="button" class="seg" id="segPickup">Pick-up</button>
       </div>
       <div id="deliveryFields">
         <div class="ac">
@@ -240,9 +236,9 @@
         </div>
       </div>
       <div id="pickupBox" class="pickupBox" style="display:none">
-        <div class="pu-ic">📍</div>
+        <div class="pu-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
         <div>
-          <div class="pu-t">PICK-UP AT THE SHOP</div>
+          <div class="pu-t">Pick-up at the shop</div>
           <div class="pu-a">12001 Iredell Street<br>Studio City, CA 91604</div>
         </div>
       </div>
@@ -253,9 +249,9 @@
       <div class="steprow"><div class="num">4</div><h2>What are they buying?</h2></div>
       <div class="hint" style="margin-left:0">Write anything you want, then the price. It adds up for you.</div>
       <div id="items"></div>
-      <button type="button" class="btn btn-add" id="addItem">➕ Add another item</button>
+      <button type="button" class="btn btn-add" id="addItem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg><span>Add another item</span></button>
 
-      <div class="totalBox"><span class="t">TOTAL</span><span class="v" id="totalVal">$0</span></div>
+      <div class="totalBox"><span class="t">Total</span><span class="v" id="totalVal">$0</span></div>
 
       <div class="fieldgap">
         <label for="deposit">Deposit already paid (optional)</label>
@@ -266,7 +262,7 @@
 
     <!-- 5. PAYMENT / CONTACT (advanced, prefilled) -->
     <details class="adv">
-      <summary>✏️ Payment &amp; contact info <span class="chev">▾</span></summary>
+      <summary>Payment and contact info <span class="chev">▾</span></summary>
       <div class="advbody">
         <div class="card">
           <div class="hint" style="margin-left:0">These are already filled in with your usual info. Tap a box to change it — the arrow ▾ shows your saved choices.</div>
@@ -318,7 +314,7 @@
 
     <!-- PREVIEW -->
     <div class="card previewCard">
-      <div class="previewHead">👀 This is what your customer will see</div>
+      <div class="previewHead">This is what your customer will see</div>
       <div class="paper" id="paper">
         <img class="plogo" src="logo.png" alt="">
         <div class="pmeta">
@@ -351,8 +347,8 @@
   </div>
 
   <div class="bar"><div class="inner">
-    <button type="button" class="bigbtn btn-draft" id="draftBtn">💾 Save as a draft — finish later</button>
-    <button class="bigbtn" id="makeBtn">📄 Make the Invoice</button>
+    <button type="button" class="bigbtn btn-draft" id="draftBtn">Save as a draft — finish later</button>
+    <button class="bigbtn" id="makeBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Make the invoice</span></button>
   </div></div>
   </div><!-- /#screen-invoice -->
 
@@ -395,7 +391,7 @@
     var dateEl=$("deliveryDate"), dateEcho=$("dateEcho");
     function pad(x){return (x<10?"0":"")+x;}
     function todayISO(){var d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
-    function updateDateEcho(){ dateEcho.textContent = dateEl.value ? "📅 "+fmtDate(dateEl.value) : ""; render(); }
+    function updateDateEcho(){ dateEcho.textContent = dateEl.value ? fmtDate(dateEl.value) : ""; render(); }
     $("todayBtn").addEventListener("click",function(){ dateEl.value=todayISO(); updateDateEcho(); });
     dateEl.addEventListener("change",updateDateEcho);
     dateEl.addEventListener("input",updateDateEcho);
@@ -408,7 +404,7 @@
         '<button type="button" class="rm" title="Remove">×</button>'+
         '<div class="itemLbl">What is it?</div>'+
         '<textarea class="idesc" placeholder="Example:\n10&quot; Floral Garden Cake\nCake Flavor: Vanilla"></textarea>'+
-        '<div class="priceWrap"><div class="itemLbl">Price</div><span class="dol" style="top:auto; bottom:16px">$</span>'+
+        '<div class="priceWrap"><div class="itemLbl">Price</div><span class="dol" style="top:auto; bottom:14px; transform:none">$</span>'+
         '<input class="iprice" inputmode="decimal" placeholder="0"></div>';
       itemsEl.appendChild(wrap);
       if(desc) wrap.querySelector(".idesc").value=desc;
@@ -445,7 +441,7 @@
     function hideAc(){acList.classList.remove("show"); acList.innerHTML=""; acItems=[]; acHl=-1; document.body.classList.remove("addr-open");}
     function showNoMatch(){
       acItems=[]; acHl=-1;
-      acList.innerHTML='<div class="acnote" style="padding:14px 14px">No match found — just type the address in the box below 👇</div>';
+      acList.innerHTML='<div class="acnote" style="padding:14px 14px">No match found — just type the address in the box below</div>';
       acList.classList.add("show"); document.body.classList.add("addr-open");
     }
     function chooseAc(i){
@@ -729,7 +725,7 @@
     }
     function makeInvoice(){
       var d=gather();
-      if(!d.items.length){ toast("Add at least one item first 🙂"); return; }
+      if(!d.items.length){ toast("Add at least one item first"); return; }
       var doc, blob;
       try { doc=buildPDF(); blob=doc.output("blob"); }
       catch(e){ toast("Something went wrong making the PDF."); console.error(e); return; }
@@ -738,7 +734,7 @@
 
       if(navigator.canShare && navigator.canShare({files:[file]})){
         navigator.share({files:[file], title:name, text:"Your invoice from Blossoms by Michele"})
-          .then(function(){ toast("Sent! ✅"); })
+          .then(function(){ toast("Sent!"); })
           .catch(function(err){ if(err && err.name==="AbortError") return; download(blob,name); });
       } else {
         download(blob,name);
@@ -749,7 +745,7 @@
       var a=document.createElement("a"); a.href=url; a.download=name;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){URL.revokeObjectURL(url);},4000);
-      toast("Saved! 📎 Now attach it to a text or email.");
+      toast("Saved! Now attach it to a text or email.");
     }
     $("makeBtn").addEventListener("click",makeInvoice);
 
@@ -759,8 +755,8 @@
     render();
   })();
   </script>
-  <link rel="stylesheet" href="orders.css?v=34">
-  <script src="seed-orders.js?v=34"></script>
-  <script src="orders.js?v=34"></script>
+  <link rel="stylesheet" href="orders.css?v=35">
+  <script src="seed-orders.js?v=35"></script>
+  <script src="orders.js?v=35"></script>
 </body>
 </html>
